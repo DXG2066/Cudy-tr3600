@@ -3,6 +3,9 @@ name: Build OpenWrt 25.12 for Cudy TR3600 v1
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -10,6 +13,13 @@ jobs:
     steps:
       - name: Checkout this repo
         uses: actions/checkout@v4
+
+      - name: Free up disk space
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force || true
+          df -h
 
       - name: Install build dependencies
         run: |
@@ -34,21 +44,14 @@ jobs:
           cd openwrt
           git apply ../patches/*.patch
 
-      - name: Pre-bake config and geodata
+      - name: Pre-bake network config (192.168.2.1)
         run: |
           cp -r files/ openwrt/files/ 2>/dev/null || cp -r files openwrt/
-          mkdir -p openwrt/files/usr/share/v2ray
-          curl -sL --retry 3 -o openwrt/files/usr/share/v2ray/geosite.dat \
-            https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geosite.dat
-          curl -sL --retry 3 -o openwrt/files/usr/share/v2ray/geoip.dat \
-            https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geoip.dat
-          ls -la openwrt/files/usr/share/v2ray/
+          ls -la openwrt/files/etc/config/
 
-      - name: Add feeds and update
+      - name: Update and install official feeds
         run: |
           cd openwrt
-          echo 'src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main' >> feeds.conf.default
-          echo 'src-git passwall https://github.com/Openwrt-Passwall/openwrt-passwall.git;main' >> feeds.conf.default
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
@@ -63,17 +66,38 @@ jobs:
           cd openwrt
           make download -j$(nproc)
 
-      - name: Build firmware
+      - name: Build firmware and all kmods
         run: |
           cd openwrt
-          make -j$(nproc) || make -j1 V=s
+          make -j$(nproc) IGNORE_ERRORS=m || make -j1 V=s IGNORE_ERRORS=m
+
+      - name: Package outputs and kmods
+        run: |
+          mkdir -p release-out
+          cp openwrt/bin/targets/mediatek/filogic/*sysupgrade.bin release-out/
+          cp openwrt/bin/targets/mediatek/filogic/sha256sums release-out/
+          cp openwrt/bin/targets/mediatek/filogic/profiles.json release-out/
+          if [ -d openwrt/bin/targets/mediatek/filogic/kmods ]; then
+            tar -czf release-out/tr3600-v1-kmods.tar.gz -C openwrt/bin/targets/mediatek/filogic kmods
+          fi
+          if [ -d openwrt/bin/targets/mediatek/filogic/packages ]; then
+            tar -czf release-out/tr3600-v1-target-packages.tar.gz -C openwrt/bin/targets/mediatek/filogic packages
+          fi
+          ls -lh release-out/
 
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
         with:
           name: openwrt-tr3600-v1
-          path: |
-            openwrt/bin/targets/mediatek/filogic/*sysupgrade.bin
-            openwrt/bin/targets/mediatek/filogic/sha256sums
-            openwrt/bin/targets/mediatek/filogic/profiles.json
+          path: release-out/*
           retention-days: 30
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="tr3600-v1-$(date +%Y%m%d-%H%M)"
+          KERNEL_VER=$(basename openwrt/bin/targets/mediatek/filogic/kmods/* 2>/dev/null || echo "unknown")
+          gh release create "$TAG" release-out/* \
+            --title "OpenWrt 25.12 for Cudy TR3600 v1 ($TAG)" \
+            --notes "Cudy TR3600 v1 OpenWrt 25.12-SNAPSHOT (with EEE fix, VXLAN, common router kmods pre-baked, and full matching kmods archive). Default LAN IP: 192.168.2.1. Kernel vermagic: $KERNEL_VER"

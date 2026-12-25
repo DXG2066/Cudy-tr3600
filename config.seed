@@ -3,82 +3,50 @@ CONFIG_TARGET_mediatek=y
 CONFIG_TARGET_mediatek_filogic=y
 CONFIG_TARGET_mediatek_filogic_DEVICE_cudy_tr3600-v1=y
 
-# ===== LuCI 中文界面 =====
+# ===== 编译全套配套 kmods（以 .apk 离线包产出，不塞入固件本体）=====
+CONFIG_ALL_KMODS=y
+
+# ===== LuCI 中文界面（官方精简风格）=====
 CONFIG_PACKAGE_luci=y
 CONFIG_PACKAGE_luci-ssl=y
 CONFIG_PACKAGE_luci-theme-bootstrap=y
 CONFIG_LUCI_LANG_zh_Hans=y
+CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
 
-# ===== 代理: PassWall (xiaorouji feeds) =====
-CONFIG_PACKAGE_luci-app-passwall=y
-CONFIG_PACKAGE_luci-i18n-passwall-zh-cn=y
-CONFIG_PACKAGE_xray-core=y
-CONFIG_PACKAGE_sing-box=y
-CONFIG_PACKAGE_chinadns-ng=y
-CONFIG_PACKAGE_dns2socks=y
-CONFIG_PACKAGE_dns2tcp=y
-CONFIG_PACKAGE_microsocks=y
-CONFIG_PACKAGE_tcping=y
-CONFIG_PACKAGE_haproxy=y
-
-# ===== 去广告 =====
-CONFIG_PACKAGE_adblock=y
-CONFIG_PACKAGE_luci-app-adblock=y
-CONFIG_PACKAGE_luci-i18n-adblock-zh-cn=y
-
-# ===== DDNS =====
-CONFIG_PACKAGE_ddns-scripts=y
-CONFIG_PACKAGE_ddns-scripts-services=y
-CONFIG_PACKAGE_luci-app-ddns=y
-CONFIG_PACKAGE_luci-i18n-ddns-zh-cn=y
-
-# ===== VPN =====
-CONFIG_PACKAGE_wireguard-tools=y
-CONFIG_PACKAGE_luci-proto-wireguard=y
-CONFIG_PACKAGE_openvpn-openssl=y
-CONFIG_PACKAGE_luci-app-openvpn=y
-CONFIG_PACKAGE_luci-i18n-openvpn-zh-cn=y
-
-# ===== VXLAN 隧道 =====
+# ===== VXLAN 隧道（当前 AP 刚需）=====
 CONFIG_PACKAGE_kmod-vxlan=y
 CONFIG_PACKAGE_vxlan=y
 CONFIG_PACKAGE_luci-proto-vxlan=y
 
-# ===== USB 存储 / 文件共享 =====
+# ===== 预置未来转主路由常用内核模块（仅底层驱动，不预装重型应用）=====
+# 透明代理 / 隧道底层（OpenClash / PassWall / sing-box / HomeProxy）
+CONFIG_PACKAGE_kmod-tun=y
+CONFIG_PACKAGE_kmod-nft-tproxy=y
+CONFIG_PACKAGE_kmod-nft-socket=y
+CONFIG_PACKAGE_kmod-nft-nat=y
+CONFIG_PACKAGE_kmod-inet-diag=y
+CONFIG_PACKAGE_kmod-netlink-diag=y
+
+# VPN 底层（WireGuard；OpenVPN 复用 kmod-tun）
+CONFIG_PACKAGE_kmod-wireguard=y
+
+# USB 存储与文件系统底层（外接硬盘 / ksmbd 共享）
+CONFIG_PACKAGE_kmod-usb3=y
 CONFIG_PACKAGE_kmod-usb-storage=y
 CONFIG_PACKAGE_kmod-usb-storage-uas=y
 CONFIG_PACKAGE_kmod-fs-ext4=y
 CONFIG_PACKAGE_kmod-fs-vfat=y
 CONFIG_PACKAGE_kmod-fs-exfat=y
-CONFIG_PACKAGE_block-mount=y
-CONFIG_PACKAGE_e2fsprogs=y
-CONFIG_PACKAGE_usbutils=y
-CONFIG_PACKAGE_lsblk=y
-CONFIG_PACKAGE_ksmbd-server=y
-CONFIG_PACKAGE_luci-app-ksmbd=y
-CONFIG_PACKAGE_luci-i18n-ksmbd-zh-cn=y
+CONFIG_PACKAGE_kmod-fs-ntfs3=y
+CONFIG_PACKAGE_kmod-fs-ksmbd=y
 
-# ===== 常用网络工具 =====
-CONFIG_PACKAGE_luci-app-upnp=y
-CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y
-CONFIG_PACKAGE_luci-app-wol=y
-CONFIG_PACKAGE_luci-i18n-wol-zh-cn=y
-CONFIG_PACKAGE_luci-app-ttyd=y
-CONFIG_PACKAGE_luci-i18n-ttyd-zh-cn=y
-CONFIG_PACKAGE_htop=y
-CONFIG_PACKAGE_nano=y
-CONFIG_PACKAGE_curl=y
-CONFIG_PACKAGE_wget-ssl=y
-CONFIG_PACKAGE_openssh-sftp-server=y
-CONFIG_PACKAGE_iperf3=y
-CONFIG_PACKAGE_tcpdump=y
-CONFIG_PACKAGE_ca-certificates=y
-
-# ===== 内核硬件支持 =====
+# 硬件与 QoS 流控底层
 CONFIG_PACKAGE_kmod-hwmon-pwmfan=y
+CONFIG_PACKAGE_kmod-sched-cake=y
+CONFIG_PACKAGE_kmod-ifb=y
 
-# ARM64 主机 Go 引导（Docker/本地编译需要）
-# CONFIG_GOLANG_BUILD_BOOTSTRAP is not set
-CONFIG_GOLANG_EXTERNAL_BOOTSTRAP_ROOT="/usr/local/go"
-# CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Shadowsocks_Rust_Client is not set
-# CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Simple_Obfs is not set
+# ===== 轻量级基础运维工具 =====
+CONFIG_PACKAGE_ethtool=y
+CONFIG_PACKAGE_curl=y
+CONFIG_PACKAGE_ca-certificates=y
+CONFIG_PACKAGE_openssh-sftp-server=y
