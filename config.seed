@@ -52,6 +52,7 @@ CONFIG_PACKAGE_ca-certificates=y
 CONFIG_PACKAGE_openssh-sftp-server=y
 
 # ===== 固件版本与仓库标识 =====
+CONFIG_IMAGEOPT=y
 CONFIG_VERSIONOPT=y
 CONFIG_VERSION_DIST="Cudy-tr3600"
 CONFIG_VERSION_NUMBER="25.12"
