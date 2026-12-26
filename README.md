@@ -27,7 +27,7 @@
 - **移除预置 geodata**：不再往固件里写入约 15MB 的 `geosite.dat` / `geoip.dat`（保持精简；日后按需下载）。
 - **增加编译前磁盘清理**：清理 GitHub Actions runner 冗余目录（`/usr/share/dotnet`、`/opt/ghc`、`android`、`boost` 等），避免开启 `CONFIG_ALL_KMODS=y` 后磁盘空间不足。
 - **采用官方 `IGNORE_ERRORS=m` 编译策略**：防止个别非必需 `=m` 可选模块失败中断主固件构建（核心 `=y` 固件与镜像出错仍会正常报错终止）。
-- **自动打包并发布 GitHub Release**：除保留 30 天 Artifacts 外，新增 `permissions: contents: write`，自动将 `*sysupgrade.bin`、`sha256sums`、`profiles.json` 及 **`tr3600-v1-kmods.tar.gz`** / `tr3600-v1-target-packages.tar.gz` 永久发布到 [Releases](https://github.com/DXG2066/tr3600-build/releases)。
+- **自动打包并发布 GitHub Release**：除保留 30 天 Artifacts 外，新增 `permissions: contents: write`，自动将 `*sysupgrade.bin`、`sha256sums`、`profiles.json` 及 **`tr3600-v1-kmods.tar.gz`** / `tr3600-v1-target-packages.tar.gz` 永久发布到 [Releases](https://github.com/DXG2066/Cudy-tr3600/releases)。
 
 ### 3. 保留的原仓库核心内容
 - **`patches/0001-mediatek-add-support-for-Cudy-TR3600-v1.patch`**：Cudy TR3600 v1 设备树、分区与 PWM 风扇温控支持。
@@ -40,7 +40,7 @@
 ## 云编译与下载
 
 1. 进入仓库 **Actions** → 选择 **`Build OpenWrt 25.12 for Cudy TR3600 v1`** → 点击 **Run workflow** 手动触发（约 45–60 分钟）。
-2. 编译完成后，前往 [Releases](https://github.com/DXG2066/tr3600-build/releases) 下载：
+2. 编译完成后，前往 [Releases](https://github.com/DXG2066/Cudy-tr3600/releases) 下载：
    - `*sysupgrade.bin`：刷机升级包
    - `tr3600-v1-kmods.tar.gz`：与该版本内核完全匹配的全套 `kmod-*.apk`
 

@@ -55,6 +55,41 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
+      - name: Customize firmware branding and LuCI footer
+        run: |
+          cd openwrt
+          sed -i "s|^DISTRIB_DESCRIPTION=.*|DISTRIB_DESCRIPTION='DXG2066/%D %V %C'|" package/base-files/files/etc/openwrt_release
+          sed -i 's|^OPENWRT_RELEASE=.*|OPENWRT_RELEASE="DXG2066/%D %V %C"|' package/base-files/files/etc/os-release
+          python3 - << 'PYBRAND'
+          import glob, re
+          from pathlib import Path
+
+          footer_new = (
+              '<span>\n'
+              '\t\t\t\tPowered by\n'
+              '\t\t\t\t<a href="https://github.com/DXG2066/Cudy-tr3600" target="_blank" rel="noreferrer">\n'
+              '\t\t\t\t\tDXG2066/Cudy-tr3600</a>\n'
+              '\t\t\t\t/\n'
+              '\t\t\t\t<a href="{{ entityencode(version.disturl ?? \'https://github.com/DXG2066/Cudy-tr3600\', true) }}" target="_blank" rel="noreferrer">\n'
+              '\t\t\t\t\tOpenWrt {{ version.distversion }} ({{ version.distrevision }})</a>\n'
+              '\t\t\t\t{% if (lua_active): %}\n'
+              '\t\t\t\t\t/ {{ _(\'Lua compatibility mode active\') }}\n'
+              '\t\t\t\t{% endif %}\n'
+              '\t\t\t</span>'
+          )
+
+          files = sorted({str(Path(p).resolve()) for p in glob.glob('feeds/**/themes/bootstrap/footer.ut', recursive=True)})
+          print('Found bootstrap footer.ut files:', files)
+          assert files, 'No bootstrap footer.ut found under feeds/'
+          for f in files:
+              p = Path(f)
+              txt = p.read_text(encoding='utf-8')
+              new_txt, n = re.subn(r'<span>\s*Powered by.*?</span>', footer_new, txt, count=1, flags=re.S)
+              assert n == 1, f'Failed to patch footer span in {f}'
+              p.write_text(new_txt, encoding='utf-8')
+              print('Patched footer:', f)
+          PYBRAND
+
       - name: Configure
         run: |
           cd openwrt

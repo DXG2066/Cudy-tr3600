@@ -5,7 +5,7 @@ description: 为 Cudy TR3600 v1 编译、刷入、配置与排查纯净精简版
 
 # Cudy TR3600 v1 — OpenWrt 25.12 精简底包工作流
 
-本仓库（`DXG2066/tr3600-build`）维护 **Cudy TR3600 v1** 的纯净官方风格 OpenWrt 25.12 固件：当前做轻量哑 AP / VXLAN AP，同时预置未来转主路由的常用内核模块，并通过 `CONFIG_ALL_KMODS=y` 永久归档全套配套 `kmod-*.apk`。
+本仓库（`DXG2066/Cudy-tr3600`）维护 **Cudy TR3600 v1** 的纯净官方风格 OpenWrt 25.12 固件：当前做轻量哑 AP / VXLAN AP，同时预置未来转主路由的常用内核模块，并通过 `CONFIG_ALL_KMODS=y` 永久归档全套配套 `kmod-*.apk`。
 
 ## 硬件与固件基线
 
@@ -33,10 +33,10 @@ description: 为 Cudy TR3600 v1 编译、刷入、配置与排查纯净精简版
   ```
 - 触发并监控构建（约 45–60 分钟）：
   ```powershell
-  gh workflow run build.yml -R DXG2066/tr3600-build --ref main
-  gh run list -R DXG2066/tr3600-build -L 3
+  gh workflow run build.yml -R DXG2066/Cudy-tr3600 --ref main
+  gh run list -R DXG2066/Cudy-tr3600 -L 3
   ```
-- 产物自动发布至 `https://github.com/DXG2066/tr3600-build/releases`：`*sysupgrade.bin`、`sha256sums`、`profiles.json`、`tr3600-v1-kmods.tar.gz`。
+- 产物自动发布至 `https://github.com/DXG2066/Cudy-tr3600/releases`：`*sysupgrade.bin`、`sha256sums`、`profiles.json`、`tr3600-v1-kmods.tar.gz`。
 
 ## 阶段二：刷机
 
